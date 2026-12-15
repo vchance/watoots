@@ -86,7 +86,12 @@ jobs:
         run: echo "CI_LOCAL_CACHE=${CI_LOCAL_CACHE:-}" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@v2
         if: ${{ runner.environment == 'self-hosted' && env.CI_LOCAL_CACHE == '' }}
-      - run: cargo check --workspace --all-targets
+      # rust-toolchain.toml pins the other jobs, and rustup prefers it over
+      # the `rustup default` the action sets; without this, this job would
+      # quietly check the pinned toolchain instead of the MSRV.
+      - run: rustc --version && cargo check --workspace --all-targets
+        env:
+          RUSTUP_TOOLCHAIN: ${{ steps.msrv.outputs.version }}
 
   cpp:
     runs-on: ubuntu-latest
