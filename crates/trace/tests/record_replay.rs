@@ -394,8 +394,8 @@ const TALKS_AND_CALLS: &str = r#"
 
   (core func $log_lowered
     (canon lower (func $log_fn)
-      (memory $libc_i "memory")
-      (realloc (func $libc_i "realloc"))))
+      (memory (core memory $libc_i "memory"))
+      (realloc (core func $libc_i "realloc"))))
   (core func $note_lowered (canon lower (func $note_fn)))
 
   (core module $m

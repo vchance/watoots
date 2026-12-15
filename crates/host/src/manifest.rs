@@ -446,9 +446,10 @@ pub struct Limits {
     /// way is already resident here.
     ///
     /// **The unit is not payload bytes on the dynamic path.** Lifting into
-    /// `Val` costs `size_of::<Val>()` per *element*, so a `list<u8>` spends 48
-    /// per byte: the default 128 MiB admits about 2.79 MB of `list<u8>`, which
-    /// is the wall a plugin returning an image hits. Divide by 48 to size this
+    /// `Val` costs `size_of::<Val>()` per *element*, so a `list<u8>` spends 40
+    /// per byte on Wasmtime 48.0.11 (48 before it): the default 128 MiB admits
+    /// about 3.36 MB of `list<u8>`, which is the wall a plugin returning an
+    /// image hits. Divide by 40 to size this
     /// for a byte payload; a typed `bindgen!` host would not pay it, because
     /// `list<u8>` lifts into `Vec<u8>` there.
     ///

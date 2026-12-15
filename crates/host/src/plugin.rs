@@ -1370,7 +1370,7 @@ fn install_host_funcs(linker: &mut Linker<State>, plugin: &str, wiring: &Wiring<
                         )));
                     }
                     // Moved, not cloned: on this path a `list<u8>` is a
-                    // `Vec<Val>` at 48 bytes per element, and `values` is
+                    // `Vec<Val>` at 40 bytes per element, and `values` is
                     // dropped on the next line anyway.
                     for (slot, value) in results.iter_mut().zip(values) {
                         *slot = value;

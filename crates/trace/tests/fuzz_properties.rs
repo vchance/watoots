@@ -72,9 +72,9 @@ const ECHO: &str = r#"
   )
   (core instance $libc_i (instantiate $libc))
   (core func $note_lowered
-    (canon lower (func $note_fn) (memory $libc_i "memory") (realloc (func $libc_i "realloc"))))
+    (canon lower (func $note_fn) (memory (core memory $libc_i "memory")) (realloc (core func $libc_i "realloc"))))
   (core func $log_lowered
-    (canon lower (func $log_fn) (memory $libc_i "memory") (realloc (func $libc_i "realloc"))))
+    (canon lower (func $log_fn) (memory (core memory $libc_i "memory")) (realloc (core func $libc_i "realloc"))))
 
   (core module $m
     (import "h" "note" (func $note (param i32 i32 i32) (result i32)))
@@ -107,7 +107,7 @@ const ECHO: &str = r#"
     (with "libc" (instance $libc_i))))
 
   (func $run (param "text" string) (param "n" u32) (result string)
-    (canon lift (core func $i "run") (memory $libc_i "memory") (realloc (func $libc_i "realloc"))))
+    (canon lift (core func $i "run") (memory (core memory $libc_i "memory")) (realloc (core func $libc_i "realloc"))))
   (func $tally (param "n" u32) (result u32) (canon lift (core func $i "tally")))
   (func $boom (param "n" u32) (result u32) (canon lift (core func $i "boom")))
   (export "run" (func $run))

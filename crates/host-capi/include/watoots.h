@@ -799,7 +799,7 @@ wt_val_t *wt_val_cstring(const char *text);
 // no answer to: the bytes are never rendered as text.
 //
 // They are not free either. A component-model `list<u8>` is a `Val` per byte
-// on the host side -- 48 bytes each -- and `wt_plugin_call_vals` copies its
+// on the host side -- 40 bytes each -- and `wt_plugin_call_vals` copies its
 // arguments once more to hand the engine a contiguous slice. A megabyte of
 // pixels is tens of megabytes of `Val` for the duration of the call; the WAVE
 // path spends the same and a text rendering on top. See `docs/PERFORMANCE.md`.

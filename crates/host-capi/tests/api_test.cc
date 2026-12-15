@@ -358,8 +358,8 @@ constexpr const char* kLogsOnce = R"(
   (core instance $libc_i (instantiate $libc))
   (core func $log_lowered
     (canon lower (func $log_fn)
-      (memory $libc_i "memory")
-      (realloc (func $libc_i "realloc"))))
+      (memory (core memory $libc_i "memory"))
+      (realloc (core func $libc_i "realloc"))))
 
   (core module $m
     (import "log" "log" (func $log (param i32 i32 i32 i32 i32)))

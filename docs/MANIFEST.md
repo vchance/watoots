@@ -175,19 +175,20 @@ data going the other way is already resident here.
 The unit is where it gets interesting. Wasmtime documents it as *roughly* the
 number of bytes a guest may transfer, and for strings and lists of large records
 that is true. On watoots' dynamic path it is not, because lifting produces a
-`Val` per element and `size_of::<Val>()` is 48. **A `list<u8>` therefore costs 48
-per byte**, so the 128 MiB default admits about 2.79 MB of bytes:
+`Val` per element and `size_of::<Val>()` is 40 (it was 48 before Wasmtime
+48.0.11). **A `list<u8>` therefore costs 40 per byte**, so the 128 MiB default
+admits about 3.36 MB of bytes:
 
 ```
-$ host_cpp_asset plugin.wasm policy.toml 966x966.png out.png invert
+$ host_cpp_asset plugin.wasm policy.toml 1058x1058.png out.png invert
 too much data is being copied between the host and the guest:
 fuel allocated for hostcalls has been exhausted
 ```
 
-965×965 comes back; 966×966 does not. The same image goes *in* without
-complaint, because only one direction is metered. Divide by 48 to size this for
+1057×1057 comes back; 1058×1058 does not. The same image goes *in* without
+complaint, because only one direction is metered. Divide by 40 to size this for
 a byte payload — `examples/policies/rust-asset.toml` sets `512MiB` for roughly
-11 MB of pixels, and says so.
+13 MB of pixels, and says so.
 
 A host using `bindgen!` with a static world does not pay this, because there a
 `list<u8>` lifts into a `Vec<u8>` and costs one per byte. The 48× is the price
