@@ -1291,8 +1291,9 @@ fn a_return_over_the_transfer_budget_is_refused_and_the_manifest_can_raise_it() 
     assert_eq!(
         val_size, 40,
         "size_of::<Val>() moved; update the per-byte cost and the image sizes \
-         quoted in docs/MANIFEST.md, examples/README.md, Limits::transfer and \
-         the four examples/policies/*-asset.toml"
+         quoted in docs/MANIFEST.md, examples/README.md, Limits::transfer, \
+         the four examples/policies/*-asset.toml, and the per-element size in \
+         crates/host-capi/src/value.rs (regenerate watoots.h) and plugin.rs"
     );
     // The smallest square RGB8 image whose pixels alone overrun the default:
     // 1058 × 1058 × 3 = 3_358_092 bytes, just past 128 MiB / 40 = 3_355_443.
@@ -1337,6 +1338,20 @@ fn a_return_over_the_transfer_budget_is_refused_and_the_manifest_can_raise_it() 
         "a spent budget is a limit: {}",
         refused.message()
     );
+
+    // One pixel row narrower comes back under the same default, so the docs'
+    // "1057×1057 works" is measured rather than inferred. A fresh plugin: the
+    // refusal above trapped the last one's instance.
+    let fits = side - 1;
+    let fitting: Vec<u8> = vec![128; (fits * fits * 3) as usize];
+    let mut default = guest.quiet_with_transfer(watoots::DEFAULT_TRANSFER_BYTES);
+    let results = default
+        .call(
+            "apply",
+            &[image(fits, fits, &fitting), Val::List(vec![step("invert")])],
+        )
+        .expect("the default transfer budget carries 1057×1057 back");
+    assert_eq!(expect_ok(&results).0, fits);
 
     // Raising it in the manifest is the fix, and it has to actually work or the
     // key is decoration.

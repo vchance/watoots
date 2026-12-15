@@ -191,7 +191,7 @@ a byte payload — `examples/policies/rust-asset.toml` sets `512MiB` for roughly
 13 MB of pixels, and says so.
 
 A host using `bindgen!` with a static world does not pay this, because there a
-`list<u8>` lifts into a `Vec<u8>` and costs one per byte. The 48× is the price
+`list<u8>` lifts into a `Vec<u8>` and costs one per byte. The 40× is the price
 of the untyped path the C API and the CLI take.
 
 ## `[determinism]`
