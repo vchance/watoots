@@ -140,7 +140,7 @@ same content as the published scoping page (read-only reference).
   sample plugins in `examples/`.
 
 ## Environment notes (as of 2026-09-06)
-- Rust 1.97.1, cargo 1.97.1, CMake 4.4.3 present. MSRV is 1.95 (Wasmtime 48).
+- Rust 1.97.1, cargo 1.97.1, CMake 4.4.3 present. Inside the repo `rust-toolchain.toml` pins 1.99.1, which rustup installs on first use (PR #68). MSRV is 1.95 (Wasmtime 48).
 - `wasm32-wasip2` target **is installed**.
 - `wasm-tools`, `wac` and `cargo-component` are **not** installed. Host tests
   build their components from WAT inline, which keeps them hermetic.
