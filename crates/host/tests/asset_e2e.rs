@@ -1268,10 +1268,16 @@ fn every_shipped_policy_grants_exactly_what_its_component_asks_for() {
 ///
 /// This is the wall the PNG host found: wasmtime meters what the *host*
 /// allocates lifting a guest's return value, separately from `limits.fuel`, and
-/// on the dynamic `Val` path a `list<u8>` costs `size_of::<Val>()` — 48 — per
-/// byte. So the 128 MiB default admits about 2.79 MB of pixels and a 966×966
+/// on the dynamic `Val` path a `list<u8>` costs `size_of::<Val>()` — 40 — per
+/// byte. So the 128 MiB default admits about 3.36 MB of pixels and a 1058×1058
 /// image cannot come back, while the same image goes *in* fine, because only
 /// guest-to-host is metered.
+///
+/// The square side is derived from `size_of::<Val>()` rather than written
+/// down, because it is wasmtime's number and it moves: 48.0.6 -> 48.0.11 took
+/// it from 48 to 40, and a hard-coded 966×966 went from just over the budget to
+/// comfortably under it. The `assert_eq!` on the size is what keeps the prose
+/// that quotes it honest.
 ///
 /// Before `transfer` existed the manifest had no word for the budget the error
 /// message named, which is the worst shape a limit can have.
@@ -1281,8 +1287,24 @@ fn a_return_over_the_transfer_budget_is_refused_and_the_manifest_can_raise_it() 
         return; // Nothing built; the suite's own skip rule.
     };
 
-    // 966 × 966 × 3 = 2_799_468 bytes, just past the default's ~2.79 MB.
-    let (width, height) = (966_u32, 966_u32);
+    let val_size = std::mem::size_of::<Val>();
+    assert_eq!(
+        val_size, 40,
+        "size_of::<Val>() moved; update the per-byte cost and the image sizes \
+         quoted in docs/MANIFEST.md, examples/README.md, Limits::transfer, \
+         the four examples/policies/*-asset.toml, and the per-element size in \
+         crates/host-capi/src/value.rs (regenerate watoots.h) and plugin.rs"
+    );
+    // The smallest square RGB8 image whose pixels alone overrun the default:
+    // 1058 × 1058 × 3 = 3_358_092 bytes, just past 128 MiB / 40 = 3_355_443.
+    let side = (1_u32..)
+        .find(|s| u64::from(s * s * 3) * val_size as u64 > watoots::DEFAULT_TRANSFER_BYTES)
+        .expect("some square overruns the budget");
+    assert_eq!(
+        side, 1058,
+        "the docs quote 1057 as the largest that comes back"
+    );
+    let (width, height) = (side, side);
     let pixels: Vec<u8> = vec![128; (width * height * 3) as usize];
 
     // Both budgets are stated here rather than inherited from the shipped
@@ -1317,6 +1339,20 @@ fn a_return_over_the_transfer_budget_is_refused_and_the_manifest_can_raise_it() 
         refused.message()
     );
 
+    // One pixel row narrower comes back under the same default, so the docs'
+    // "1057×1057 works" is measured rather than inferred. A fresh plugin: the
+    // refusal above trapped the last one's instance.
+    let fits = side - 1;
+    let fitting: Vec<u8> = vec![128; (fits * fits * 3) as usize];
+    let mut default = guest.quiet_with_transfer(watoots::DEFAULT_TRANSFER_BYTES);
+    let results = default
+        .call(
+            "apply",
+            &[image(fits, fits, &fitting), Val::List(vec![step("invert")])],
+        )
+        .expect("the default transfer budget carries 1057×1057 back");
+    assert_eq!(expect_ok(&results).0, fits);
+
     // Raising it in the manifest is the fix, and it has to actually work or the
     // key is decoration.
     let mut generous = guest.quiet_with_transfer(512 * 1024 * 1024);
@@ -1328,7 +1364,7 @@ fn a_return_over_the_transfer_budget_is_refused_and_the_manifest_can_raise_it() 
                 Val::List(vec![step("invert")]),
             ],
         )
-        .expect("512MiB of transfer budget is ample for 2.8MB of pixels");
+        .expect("512MiB of transfer budget is ample for 3.4MB of pixels");
     let (w, h, out) = expect_ok(&results);
     assert_eq!((w, h), (width, height));
     assert_eq!(out.len(), pixels.len());

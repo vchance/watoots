@@ -4,6 +4,36 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- Wasmtime 48.0.6 -> 48.0.11 in `Cargo.lock`, clearing 29 advisories against
+  `wasmtime` and `wasmtime-wasi`. Among them are three Cranelift miscompiles
+  rated 9.8/9.9 (an aarch64 `br_table` jump, spillslot offsets wrapping in
+  large frames, overflowing jump offsets), memory corruption when a
+  non-exported module of a component is instantiated, missing Spectre guards on
+  `memory.copy`/`memory.fill`, and several ways for a guest to panic or segfault
+  the host. Also updated in the lockfile: `serde_json` 1.0.157, `url` 2.5.9,
+  `zstd` 0.13.6 / `zstd-safe` 7.4.2 / `zstd-sys` 2.2.0, `crypto-bigint`
+  0.7.12 and `ctutils` 0.4.9. `cargo audit` now exits 0. The `wasmtime = "48"`
+  requirement is unchanged, so a downstream `cargo update` picks this up.
+
+### Changed
+
+- `size_of::<Val>()` is 40 on Wasmtime 48.0.11, down from 48, so
+  `limits.transfer` goes further on the dynamic path: the 128 MiB default now
+  returns about 3.36 MB of `list<u8>` (1057×1057 RGB8) instead of 2.79 MB.
+  The meter still charges what the host allocates. The docs, the policy
+  comments and the test that pins the boundary are updated, and the test now
+  derives the boundary from `size_of::<Val>()` and fails if that size moves
+  again.
+- `wat` 1.264 (the WAT parser wasmtime uses for text components) rejects the
+  legacy unnested component syntax, e.g. `(memory $i "memory")` where
+  `(memory (core memory $i "memory"))` is now required. This affects anyone
+  passing WAT *text* to `load`. The inline test components were rewritten;
+  `WAST_STRICT_COMPONENT_INDICES=0` restores the old parse.
+
 ## [0.7.1] — 2026-10-16
 
 **A security release as well as a code-quality pass. Anyone on 0.7.0 or earlier should move.**
@@ -758,6 +788,7 @@ First release. Both halves of the project work end to end.
 See [docs/SECURITY.md](docs/SECURITY.md) for what the sandbox does and does not
 protect against.
 
+[Unreleased]: https://github.com/vchance/watoots/compare/v0.7.1...HEAD
 [0.7.1]: https://github.com/vchance/watoots/releases/tag/v0.7.1
 [0.7.0]: https://github.com/vchance/watoots/releases/tag/v0.7.0
 [0.6.1]: https://github.com/vchance/watoots/releases/tag/v0.6.1

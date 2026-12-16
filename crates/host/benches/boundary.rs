@@ -42,7 +42,7 @@ const ECHO: &str = r#"
   (core instance $i (instantiate $m))
   (func $echo (param "s" string) (result string)
     (canon lift (core func $i "echo")
-      (memory $i "memory") (realloc (func $i "cabi_realloc"))))
+      (memory (core memory $i "memory")) (realloc (core func $i "cabi_realloc"))))
   (export "echo" (func $echo))
 )
 "#;
@@ -63,7 +63,7 @@ const ECHO_BYTES: &str = r#"
   (core instance $i (instantiate $m))
   (func $echo (param "b" (list u8)) (result (list u8))
     (canon lift (core func $i "echo")
-      (memory $i "memory") (realloc (func $i "cabi_realloc"))))
+      (memory (core memory $i "memory")) (realloc (core func $i "cabi_realloc"))))
   (export "echo" (func $echo))
 )
 "#;

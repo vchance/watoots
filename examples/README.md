@@ -301,9 +301,9 @@ what it can see. Both numbers are honest; neither is the whole bill.
 
 **There is a hard ceiling, and it is lower than a photograph.** A returned
 `list<u8>` is lifted into `Vec<Val>`, and wasmtime charges its per-hostcall data
-budget — 128 MiB by default — at `size_of::<Val>()` = 48 bytes *per element*.
-So the largest image `apply` can return is 2,796,202 bytes: 965×965 RGB8 works,
-966×966 traps with
+budget — 128 MiB by default — at `size_of::<Val>()` = 40 bytes *per element*
+(48 before Wasmtime 48.0.11). So the largest image `apply` can return is
+3,355,443 bytes: 1057×1057 RGB8 works, 1058×1058 traps with
 
 ```
 too much data is being copied between the host and the guest:
