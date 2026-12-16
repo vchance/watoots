@@ -1,0 +1,16 @@
+# The compiler decides what a guest imports, and the shipped policies are
+# derived from what the guests actually import. So the toolchain is pinned,
+# not floating: rustc 1.100.1 made the `std` panic path in `wasm32-wasip2`
+# import `wasi:clocks/wall-clock` as well as the monotonic clock. On that
+# compiler every Rust guest is refused by policies that deny the wall clock,
+# and the fix is not to grant a clock nobody asked for.
+#
+# 1.99.1 is the last stable the full CI ran green on (main @ 9d7adb3,
+# 2026-11-05). Moving this is a deliberate change: rebuild the guests, read
+# their imports (`watoots inspect`), and check the policies still match.
+# The `msrv` job in ci.yml overrides it with RUSTUP_TOOLCHAIN.
+[toolchain]
+channel = "1.99.1"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-wasip2"]
